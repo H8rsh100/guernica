@@ -1,0 +1,4 @@
+# Guernica style: standard rustfmt, no surprises.
+# CI runs `cargo fmt --all -- --check` and blocks on drift.
+edition = "2021"
+max_width = 100
