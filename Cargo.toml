@@ -20,3 +20,14 @@ thiserror = "2"
 
 # NOTE: deliberately minimal dependency surface. Every dependency added to
 # this workspace must be justified in AGENTS.md §Dependency policy.
+
+[workspace.lints.clippy]
+# Crypto code: unwrap/expect on paths that can fail is a bug smell.
+unwrap_used = "deny"
+expect_used = "deny"
+# Floats are only for scoring/reporting, never inside guernica-mlkem math.
+float_cmp = "warn"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
