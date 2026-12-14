@@ -1,0 +1,16 @@
+# Rust
+/target
+**/*.rs.bk
+
+# Verification artifacts
+/kani-scratch/
+*.smt2
+
+# Agent scratch space (see AGENTS.md)
+/.agent-scratch/
+
+# OS / editor
+.DS_Store
+desktop.ini
+.idea/
+.vscode/
