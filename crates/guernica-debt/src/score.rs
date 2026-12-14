@@ -32,7 +32,7 @@ impl DebtReport {
     /// Build a report, scoring every asset whose inference produced a lifetime.
     ///
     /// Assets with `Confidence::Unknown` or no lifetime stay in the report with
-    /// `verdict: None` — **visible gaps, not silent drops.**
+    /// `verdict: None`: **visible gaps, not silent drops.**
     pub fn score(assets: Vec<QuantumDebt>, migration_years: f64, crqc_years: f64) -> Self {
         let assets = assets
             .into_iter()
@@ -59,14 +59,14 @@ impl DebtReport {
         }
     }
 
-    /// Assets where X + Y > Z — the migration priority order (worst first).
+    /// Assets where X + Y > Z: the migration priority order (worst first).
     pub fn exposed(&self) -> impl Iterator<Item = &QuantumDebt> {
         self.assets
             .iter()
             .filter(|d| d.verdict.map(|v| v.exposed).unwrap_or(false))
     }
 
-    /// Assets we could NOT score — the honest gaps in the report.
+    /// Assets we could NOT score: the honest gaps in the report.
     pub fn unscored(&self) -> impl Iterator<Item = &QuantumDebt> {
         self.assets.iter().filter(|d| d.verdict.is_none())
     }

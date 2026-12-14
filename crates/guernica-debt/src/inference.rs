@@ -1,4 +1,4 @@
-//! Data half-life inference — reading X out of the code instead of a questionnaire.
+//! Data half-life inference: reading X out of the code instead of a questionnaire.
 //!
 //! This is the differentiating piece of Guernica. Every existing HNDL tool asks a
 //! human "how long must this data stay secret?"; here we try to *derive* it from
@@ -8,7 +8,7 @@
 //!
 //! Each extractor inspects a repository file's content and returns candidate
 //! inferences with an explicit confidence. Extractors are deliberately dumb and
-//! transparent — a regex over a retention config is auditable; a model's guess
+//! transparent: a regex over a retention config is auditable; a model's guess
 //! is not.
 //!
 //! ## Status
@@ -61,7 +61,7 @@ const RETENTION_KEYS: &[(&str, f64)] = &[
 
 /// Scan a single config-ish file's content for retention settings.
 ///
-/// Returns an empty vector when nothing matches — **an empty result is the
+/// Returns an empty vector when nothing matches: **an empty result is the
 /// honest outcome and must not be papered over.**
 pub fn infer_from_config(subject: &str, filename: &str, content: &str) -> Vec<Inference> {
     let mut out = Vec::new();

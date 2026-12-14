@@ -10,11 +10,11 @@ use serde::{Deserialize, Serialize};
 /// Inputs to Mosca's inequality, in **years**.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct MoscaInputs {
-    /// X — years this data must stay confidential from today.
+    /// X: years this data must stay confidential from today.
     pub data_lifetime_years: f64,
-    /// Y — years to complete migration for the system protecting it.
+    /// Y: years to complete migration for the system protecting it.
     pub migration_years: f64,
-    /// Z — years from today until a cryptographically-relevant quantum
+    /// Z: years from today until a cryptographically-relevant quantum
     /// computer (CRQC) is assumed to exist.
     pub crqc_years: f64,
 }
@@ -33,7 +33,7 @@ impl MoscaInputs {
     /// Evaluate Mosca's inequality.
     ///
     /// NaN or negative inputs are clamped to 0.0 rather than silently
-    /// producing a wrong verdict — a known-unknown scores as no exposure
+    /// producing a wrong verdict: a known-unknown scores as no exposure
     /// *with* a zero margin, so it is visibly not a confident pass.
     pub fn evaluate(&self) -> MoscaVerdict {
         let x = sanitize(self.data_lifetime_years);

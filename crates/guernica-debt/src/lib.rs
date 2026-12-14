@@ -1,4 +1,4 @@
-//! # guernica-debt — the quantum debt engine
+//! # guernica-debt: the quantum debt engine
 //!
 //! This crate answers the question no existing tool answers automatically:
 //!
@@ -7,8 +7,8 @@
 //!
 //! Existing harvest-now-decrypt-later (HNDL) tools are questionnaires: a human
 //! types in how long each data type must stay secret. This crate *reads it out
-//! of the code* — retention configs, TTLs, log/backup policies, ciphertext
-//! persistence — and scores each asset with **Mosca's inequality**:
+//! of the code* (retention configs, TTLs, log/backup policies, ciphertext
+//! persistence) and scores each asset with **Mosca's inequality**:
 //!
 //! ```text
 //!   X + Y > Z   →   exposed

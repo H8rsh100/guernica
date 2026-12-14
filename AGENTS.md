@@ -1,4 +1,4 @@
-# AGENTS.md — Guernica
+# AGENTS.md: Guernica
 
 **One-line pitch:** Point Guernica at any codebase or live endpoint, and it tells you
 exactly what breaks when quantum arrives (your *quantum debt*), then migrates it with
@@ -42,7 +42,7 @@ in the PR description.**
 6. **No new crypto.** No new primitives, modes, or transforms. Standardized
    algorithms only (FIPS 203/204/205, RFC 7748, RFC 8446).
 7. **Don't read reference implementations of code you are currently writing.**
-   Build first, compare later (RustCrypto `ml-kem`, `libcrux` — for post-hoc
+   Build first, compare later (RustCrypto `ml-kem`, `libcrux`, for post-hoc
    comparison only, never copy).
 
 ## 3. Project shape
@@ -64,7 +64,7 @@ crates/
 - `guernica-patch` gates on oracles, never on "tests pass" alone. Green tests do not
   prove a migration (see README §Related work).
 
-## 4. Threat model (summary — full version in docs/THREAT-MODEL.md)
+## 4. Threat model (summary; full version in docs/THREAT-MODEL.md)
 
 **In scope:** harvest-now-decrypt-later exposure from quantum-vulnerable public-key
 crypto; concealed migration regressions (build-green but not actually migrated);
