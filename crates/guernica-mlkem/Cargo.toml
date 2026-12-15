@@ -1,0 +1,12 @@
+[package]
+name = "guernica-mlkem"
+description = "Small verified core: ML-KEM (FIPS 203) plus hybrid X25519 combiner, with Kani proofs and constant-time evidence"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# None. This crate IS the crypto (AGENTS.md §6).
+
+[lints]
+workspace = true
