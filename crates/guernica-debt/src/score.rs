@@ -121,11 +121,8 @@ mod tests {
 
     #[test]
     fn unknown_confidence_never_scores() {
-        let report = DebtReport::score(
-            vec![debt("x", Some(100.0), Confidence::Unknown)],
-            7.0,
-            10.0,
-        );
+        let report =
+            DebtReport::score(vec![debt("x", Some(100.0), Confidence::Unknown)], 7.0, 10.0);
         assert!(report.exposed().count() == 0);
         assert_eq!(report.unscored().count(), 1);
     }
