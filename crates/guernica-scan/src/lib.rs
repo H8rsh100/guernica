@@ -14,6 +14,9 @@
 //! represent algorithms, their quantum security level, and where we found
 //! them. It grows as scan sources land.
 
+// Tests may unwrap freely; production paths may not (AGENTS.md §2).
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
+
 pub mod algorithm;
 pub mod cbom;
 pub mod source_scan;
