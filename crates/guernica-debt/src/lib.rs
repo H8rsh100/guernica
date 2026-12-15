@@ -24,6 +24,9 @@
 //!   justified it). **Unknown is a valid answer; fabricated certainty is not.**
 //! - Inference failures degrade to `Confidence::Unknown`, never to a guess.
 
+// Tests may unwrap freely; production paths may not (AGENTS.md §2).
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
+
 pub mod inference;
 pub mod mosca;
 pub mod score;

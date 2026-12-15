@@ -89,14 +89,14 @@ mod tests {
         // X + Y == Z exactly: not strictly greater, so not exposed.
         let v = inputs(8.0, 2.0, 10.0).evaluate();
         assert!(!v.exposed);
-        assert_eq!(v.margin_years, 0.0);
+        assert!(v.margin_years.abs() < 1e-12, "margin should be ~0");
     }
 
     #[test]
     fn nan_and_negative_clamp_to_zero() {
         let v = inputs(f64::NAN, -3.0, 10.0).evaluate();
         assert!(!v.exposed);
-        assert_eq!(v.margin_years, -10.0);
+        assert!((v.margin_years + 10.0).abs() < 1e-12, "expected -10");
     }
 
     #[test]
