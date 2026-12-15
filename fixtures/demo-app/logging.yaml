@@ -1,0 +1,4 @@
+# Demo fixture: the kind of retention policy Guernica reads X from.
+# The inference engine must ignore this comment and find the key below.
+logging:
+  retention_days: 365

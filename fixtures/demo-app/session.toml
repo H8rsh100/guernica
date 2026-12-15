@@ -1,0 +1,2 @@
+# Demo fixture: session lifetime for the auth service.
+session_ttl_hours = 24
