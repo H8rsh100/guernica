@@ -1,0 +1,14 @@
+[package]
+name = "guernica-patch"
+description = "Migration pipeline: agent-proposed patches gated by oracles, producing proof-carrying migrations"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true
