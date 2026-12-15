@@ -56,11 +56,12 @@ Two gaps the research says nobody has filled:
 
 ## Status
 
-Early scaffold. Roadmap:
+Current state: scaffold complete, CI green, phases 0-1 done. See
+[docs/ROADMAP.md](docs/ROADMAP.md) for the full checklist.
 
-- [ ] Phase 1: workspace, oracles in CI, threat model
-- [ ] Phase 2: `guernica-debt` spike (inference engine + Mosca scoring)
-- [ ] Phase 3: `guernica-scan` CBOM emission
+- [x] Phase 1: workspace, oracles in CI, threat model
+- [x] Phase 2: `guernica-debt` spike (inference engine + Mosca scoring)
+- [ ] Phase 3: `guernica-scan` CBOM emission (model landed, sources partial)
 - [ ] Phase 4: `guernica-mlkem` KATs + constant-time evidence
 - [ ] Phase 5: `guernica-patch` oracle gate + external interop check
 - [ ] Phase 6: evaluate against published PQC-migration benchmarks
