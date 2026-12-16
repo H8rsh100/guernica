@@ -28,8 +28,10 @@
 
 pub mod arith;
 pub mod ct;
+pub mod ntt;
 pub mod params;
 
 pub use arith::{add_mod, barrett_reduce, mul_mod, sub_mod};
 pub use ct::{ct_eq, ct_select};
+pub use ntt::{inv_ntt, ntt, pointwise_mul, NTTSIZE};
 pub use params::KemParams;
