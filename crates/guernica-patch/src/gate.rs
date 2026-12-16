@@ -74,3 +74,90 @@ impl Gate {
         GateReport { decision, results }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::oracle::Oracle;
+
+    /// Deterministic fake oracle: verdict fixed at construction.
+    struct StaticOracle {
+        name: &'static str,
+        verdict: Verdict,
+    }
+
+    impl Oracle for StaticOracle {
+        fn name(&self) -> &str {
+            self.name
+        }
+
+        fn run(&self) -> OracleResult {
+            match self.verdict {
+                Verdict::Pass => OracleResult::pass(self.name, "ok"),
+                Verdict::Fail => OracleResult::fail(self.name, "broken"),
+                Verdict::NotRun => OracleResult::not_run(self.name, "not executable"),
+            }
+        }
+    }
+
+    fn oracle(name: &'static str, verdict: Verdict) -> Box<dyn Oracle> {
+        Box::new(StaticOracle { name, verdict })
+    }
+
+    #[test]
+    fn all_pass_carries() {
+        let mut gate = Gate::new();
+        gate.add(oracle("kats", Verdict::Pass))
+            .add(oracle("kani", Verdict::Pass))
+            .add(oracle("dudect", Verdict::Pass));
+        let report = gate.evaluate();
+        assert_eq!(report.decision, Decision::Carry);
+        assert!(report.blocking().is_empty());
+    }
+
+    #[test]
+    fn single_fail_rejects_regardless_of_position() {
+        let mut first = Gate::new();
+        first
+            .add(oracle("failing", Verdict::Fail))
+            .add(oracle("passing", Verdict::Pass));
+        assert_eq!(first.evaluate().decision, Decision::Reject);
+
+        let mut last = Gate::new();
+        last.add(oracle("passing", Verdict::Pass))
+            .add(oracle("failing", Verdict::Fail));
+        let report = last.evaluate();
+        assert_eq!(report.decision, Decision::Reject);
+        assert_eq!(report.blocking(), vec!["failing"]);
+    }
+
+    #[test]
+    fn not_run_is_never_a_pass() {
+        // The rule that makes build-green "we didn't check" patches reject.
+        let mut gate = Gate::new();
+        gate.add(oracle("kats", Verdict::Pass))
+            .add(oracle("interop", Verdict::NotRun));
+        let report = gate.evaluate();
+        assert_eq!(report.decision, Decision::Reject);
+        assert_eq!(report.blocking(), vec!["interop"]);
+    }
+
+    #[test]
+    fn empty_gate_rejects_because_nothing_was_proven() {
+        let gate = Gate::new();
+        let report = gate.evaluate();
+        assert_eq!(report.decision, Decision::Reject);
+        assert_eq!(report.blocking(), vec!["gate"]);
+        assert!(report.results[0].detail.contains("no oracles"));
+    }
+
+    #[test]
+    fn report_serde_roundtrip() {
+        let mut gate = Gate::new();
+        gate.add(oracle("kats", Verdict::Pass));
+        let report = gate.evaluate();
+        let json = serde_json::to_string(&report).unwrap();
+        let back: GateReport = serde_json::from_str(&json).unwrap();
+        assert_eq!(report, back);
+    }
+}
