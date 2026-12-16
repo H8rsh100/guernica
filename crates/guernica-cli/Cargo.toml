@@ -1,0 +1,19 @@
+[package]
+name = "guernica-cli"
+description = "Guernica command line: scan repositories and print quantum debt"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "guernica"
+path = "src/main.rs"
+
+[dependencies]
+# Workspace-internal crates only (AGENTS.md §6).
+guernica-scan = { path = "../guernica-scan" }
+guernica-debt = { path = "../guernica-debt" }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

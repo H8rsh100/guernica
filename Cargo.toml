@@ -5,6 +5,7 @@ members = [
     "crates/guernica-debt",
     "crates/guernica-mlkem",
     "crates/guernica-patch",
+    "crates/guernica-cli",
 ]
 
 [workspace.package]
