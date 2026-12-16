@@ -15,6 +15,7 @@
 
 use std::path::Path;
 
+use guernica_debt::{report_for_repo, DebtReport, DebtScenario};
 use guernica_scan::Cbom;
 
 fn main() {
@@ -82,9 +83,110 @@ fn cmd_scan(args: &[String]) -> i32 {
     }
 }
 
-fn cmd_debt(_args: &[String]) -> i32 {
-    eprintln!("guernica debt: not wired yet (pipeline lands next commit)");
-    1
+fn cmd_debt(args: &[String]) -> i32 {
+    let Some((path, migration_years, crqc_years, json)) = parse_debt_args(args) else {
+        eprintln!("guernica debt: expected <path> --migration-years <Y> --crqc-years <Z>");
+        return 1;
+    };
+    if !(migration_years.is_finite() && crqc_years.is_finite())
+        || migration_years < 0.0
+        || crqc_years < 0.0
+    {
+        eprintln!("guernica debt: scenario values must be finite and nonnegative");
+        return 1;
+    }
+    let scenario = DebtScenario {
+        migration_years,
+        crqc_years,
+    };
+    match report_for_repo(Path::new(&path), scenario) {
+        Ok(report) => {
+            if json {
+                match serde_json::to_string_pretty(&report) {
+                    Ok(s) => println!("{s}"),
+                    Err(e) => {
+                        eprintln!("guernica debt: serialize failed: {e}");
+                        return 1;
+                    }
+                }
+            } else {
+                print!("{}", debt_text(&report, &path, scenario));
+            }
+            0
+        }
+        Err(e) => {
+            eprintln!("guernica debt: {e}");
+            1
+        }
+    }
+}
+
+/// Parse `debt` arguments: positional path, two required flags, optional
+/// `--json`. Any unknown flag, missing value, or unparseable number is a
+/// hard error (None), never a defaulted guess.
+fn parse_debt_args(args: &[String]) -> Option<(String, f64, f64, bool)> {
+    let mut path: Option<&str> = None;
+    let mut migration: Option<f64> = None;
+    let mut crqc: Option<f64> = None;
+    let mut json = false;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--json" => {
+                json = true;
+                i += 1;
+            }
+            "--migration-years" => {
+                migration = Some(args.get(i + 1)?.parse::<f64>().ok()?);
+                i += 2;
+            }
+            "--crqc-years" => {
+                crqc = Some(args.get(i + 1)?.parse::<f64>().ok()?);
+                i += 2;
+            }
+            other if !other.starts_with("--") && path.is_none() => {
+                path = Some(other);
+                i += 1;
+            }
+            _ => return None,
+        }
+    }
+    Some((path?.to_string(), migration?, crqc?, json))
+}
+
+/// The balance sheet, as text.
+fn debt_text(report: &DebtReport, path: &str, scenario: DebtScenario) -> String {
+    let mut out = String::new();
+    out.push_str("QUANTUM DEBT BALANCE SHEET\n");
+    out.push_str(&format!("  repo: {path}\n"));
+    out.push_str(&format!(
+        "  scenario: Y={}y migration, Z={}y to CRQC\n",
+        scenario.migration_years, scenario.crqc_years
+    ));
+    out.push_str(&format!(
+        "  assets: {} | exposed: {} | unscored: {}\n",
+        report.assets.len(),
+        report.exposed().count(),
+        report.unscored().count()
+    ));
+    out.push_str(&format!(
+        "  total exposure: {:.1} asset-years\n",
+        report.total_exposure_asset_years()
+    ));
+    for a in &report.assets {
+        match a.verdict {
+            Some(v) if v.exposed => out.push_str(&format!(
+                "  [EXPOSED] {:34} margin {:+.1}y\n",
+                a.asset, v.margin_years
+            )),
+            Some(v) => out.push_str(&format!(
+                "  [safe   ] {:34} margin {:+.1}y\n",
+                a.asset, v.margin_years
+            )),
+            None => out.push_str(&format!("  [unknown] {:34} no lifetime signal\n", a.asset)),
+        }
+    }
+    out
 }
 
 /// Human-readable CBOM summary: one line per algorithm, count + first hit.
@@ -166,5 +268,74 @@ mod tests {
         let s = summarize(&bom);
         assert!(s.contains("Q-VULN"), "RSA must be flagged:\n{s}");
         assert!(s.contains("RSA"));
+    }
+
+    #[test]
+    fn debt_command_scores_and_reports() {
+        let exit = run(&args(&[
+            "debt",
+            &fixtures(),
+            "--migration-years",
+            "7",
+            "--crqc-years",
+            "1",
+        ]));
+        assert_eq!(exit, 0);
+        let exit = run(&args(&[
+            "debt",
+            &fixtures(),
+            "--migration-years",
+            "7",
+            "--crqc-years",
+            "10",
+            "--json",
+        ]));
+        assert_eq!(exit, 0);
+    }
+
+    #[test]
+    fn debt_command_rejects_missing_or_bad_flags() {
+        assert_eq!(run(&args(&["debt", &fixtures()])), 1, "missing flags");
+        assert_eq!(
+            run(&args(&[
+                "debt",
+                &fixtures(),
+                "--migration-years",
+                "seven",
+                "--crqc-years",
+                "1"
+            ])),
+            1,
+            "unparseable number"
+        );
+        assert_eq!(
+            run(&args(&[
+                "debt",
+                &fixtures(),
+                "--migration-years",
+                "NaN",
+                "--crqc-years",
+                "1"
+            ])),
+            1,
+            "NaN must not score"
+        );
+        assert_eq!(run(&args(&["debt"])), 1, "no path");
+    }
+
+    #[test]
+    fn debt_text_marks_exposure_state() {
+        let path = fixtures();
+        let scenario = DebtScenario {
+            migration_years: 7.0,
+            crqc_years: 1.0,
+        };
+        let report = report_for_repo(Path::new(&path), scenario).unwrap();
+        let text = debt_text(&report, &path, scenario);
+        assert!(text.contains("BALANCE SHEET"));
+        assert!(
+            text.contains("EXPOSED"),
+            "tight CRQC window exposes:\n{text}"
+        );
     }
 }
