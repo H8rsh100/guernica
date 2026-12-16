@@ -1,0 +1,18 @@
+# Fixture: a minimal Cargo.lock shaped like a real one, used by the
+# dependency scanner tests. Deliberately tiny and pinned to fake versions.
+
+[[package]]
+name = "p256"
+version = "0.13.2"
+
+[[package]]
+name = "proc-macro2"
+version = "1.0.86"
+
+[[package]]
+name = "rsa"
+version = "0.9.6"
+
+[[package]]
+name = "serde"
+version = "1.0.210"
