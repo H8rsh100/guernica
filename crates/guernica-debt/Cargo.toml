@@ -9,6 +9,8 @@ license.workspace = true
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
+# Workspace-internal: the debt join consumes the CBOM the scanner produces.
+guernica-scan = { path = "../guernica-scan" }
 
 [lints]
 workspace = true

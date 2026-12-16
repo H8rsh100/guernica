@@ -29,7 +29,9 @@
 
 pub mod inference;
 pub mod mosca;
+pub mod pipeline;
 pub mod score;
 
 pub use mosca::{MoscaInputs, MoscaVerdict};
+pub use pipeline::{join, report_for_repo, DebtScenario};
 pub use score::{DebtReport, QuantumDebt};
