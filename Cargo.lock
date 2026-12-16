@@ -3,9 +3,19 @@
 version = 4
 
 [[package]]
+name = "guernica-cli"
+version = "0.1.0"
+dependencies = [
+ "guernica-debt",
+ "guernica-scan",
+ "serde_json",
+]
+
+[[package]]
 name = "guernica-debt"
 version = "0.1.0"
 dependencies = [
+ "guernica-scan",
  "serde",
  "serde_json",
  "thiserror",

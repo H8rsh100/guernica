@@ -28,6 +28,7 @@
 
 pub mod arith;
 pub mod ct;
+pub mod encode;
 pub mod ntt;
 pub mod params;
 pub mod sample;
@@ -36,6 +37,7 @@ pub mod shake;
 
 pub use arith::{add_mod, barrett_reduce, mul_mod, sub_mod};
 pub use ct::{ct_eq, ct_select};
+pub use encode::{byte_decode, byte_encode, compress, decompress};
 pub use ntt::{inv_ntt, ntt, pointwise_mul, NTTSIZE};
 pub use params::KemParams;
 pub use sample::cbd;
