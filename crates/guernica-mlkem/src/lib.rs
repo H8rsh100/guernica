@@ -38,7 +38,7 @@ pub mod shake;
 pub use arith::{add_mod, barrett_reduce, mul_mod, sub_mod};
 pub use ct::{ct_eq, ct_select};
 pub use encode::{byte_decode, byte_encode, compress, decompress};
-pub use ntt::{inv_ntt, ntt, pointwise_mul, NTTSIZE};
+pub use ntt::{inv_ntt, multiply_ntts, ntt, poly_mul};
 pub use params::KemParams;
 pub use sample::{bytes_needed, cbd, prf, sample_ntt, to_mod_q, SampleError};
 pub use sha256::sha256;
