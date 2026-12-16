@@ -56,15 +56,21 @@ Two gaps the research says nobody has filled:
 
 ## Status
 
-Current state: scaffold complete, CI green, phases 0-1 done. See
-[docs/ROADMAP.md](docs/ROADMAP.md) for the full checklist.
+Current state: phases 0 and 1 complete, phases 2 to 4 in progress, CI green
+on all three blocking jobs. See [docs/ROADMAP.md](docs/ROADMAP.md) for the
+full checklist.
 
-- [x] Phase 1: workspace, oracles in CI, threat model
-- [x] Phase 2: `guernica-debt` spike (inference engine + Mosca scoring)
-- [ ] Phase 3: `guernica-scan` CBOM emission (model landed, sources partial)
-- [ ] Phase 4: `guernica-mlkem` KATs + constant-time evidence
-- [ ] Phase 5: `guernica-patch` oracle gate + external interop check
-- [ ] Phase 6: evaluate against published PQC-migration benchmarks
+- [x] Phase 0: scaffold, CI, threat model, ground rules
+- [x] Phase 1: quantum debt spike (`guernica-debt`: inference + Mosca scoring)
+- [ ] Phase 2: discovery / CBOM (`guernica-scan`: model, source sweep,
+      lockfile and TLS config scanners; schema validation still open)
+- [ ] Phase 3: verified core (`guernica-mlkem`: FIPS 203 parameters,
+      Barrett reduction, NTT, sampling, PRF, SHAKE/SHA-256 and byte
+      encoding, each against an independent oracle; NIST KAT vectors,
+      timing evidence and Kani proofs still open)
+- [ ] Phase 4: migration gate (`guernica-patch`: oracle trait and
+      all-or-nothing gate; evidence bundles and the agent loop still open)
+- [ ] Phase 5: evaluate against published PQC-migration benchmarks
 
 ## Related work (we don't claim priority over any of these individually)
 

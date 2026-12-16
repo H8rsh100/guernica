@@ -18,7 +18,7 @@ agent's reasoning.
 | Unit tests | Logic and edge cases of scoring/inference | Wired | Blocking |
 | rustfmt | Style uniformity (no drift, no surprise diffs) | Wired | Blocking |
 | clippy `-D warnings` | Lint hygiene, `unsafe_code` denied | Wired | Blocking |
-| NIST KATs (FIPS 203) | ML-KEM conformance, byte for byte | Planned (Phase 3) | Blocking, will add |
+| NIST KATs (FIPS 203) | ML-KEM conformance, byte for byte | Spec-derived vectors wired (Appendix A table, Python Algorithms 9-12); NIST's official vectors still owed | Blocking, will add |
 | Kani | Bounded proofs: no overflow, error bounds | Planned (Phase 3) | Blocking, will add |
 | dudect timing | No secret-dependent timing (statistical evidence) | Planned (Phase 3) | Blocking, will add |
 | Fuzzing (decapsulation) | No panic/UB on malformed ciphertext | Planned (Phase 3) | Blocking, will add |

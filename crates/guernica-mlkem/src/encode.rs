@@ -77,7 +77,8 @@ pub fn byte_decode(d: u8, bytes: &[u8]) -> Result<Vec<u16>, EncodeError> {
     Ok(out)
 }
 
-/// Compress: map `[0, q)` down to `2^d` levels (FIPS 203 Algorithm 8).
+/// Compress: map `[0, q)` down to `2^d` levels (FIPS 203 Definition 4.7;
+/// Compress is a definition, not a numbered algorithm).
 ///
 /// `Compress_d(x) = round(2^d * x / q) mod 2^d`. The trailing `mod 2^d`
 /// matters: without it, inputs near `q` at small `d` would round up to
@@ -90,7 +91,7 @@ pub fn compress(d: u8, x: u16) -> u16 {
 }
 
 /// Decompress: lift a `2^d`-level value back into `[0, q)`
-/// (FIPS 203 Algorithm 9).
+/// (FIPS 203 Definition 4.8).
 ///
 /// `Decompress_d(y) = round(q * y / 2^d)`. Written as
 /// `(q*y + 2^(d-1)) >> d` using `2^d / 2` so `d = 0` cannot underflow.
@@ -214,7 +215,7 @@ mod tests {
         assert_eq!(compress(1, 833), 1);
         assert_eq!(compress(1, 1664), 1);
         // Near q the value rounds to 2, which mod 2 collapses back to 0:
-        // this is the FIPS 203 Algorithm 8 mod 2^d, and it is why the
+        // this is the FIPS 203 Definition 4.7 mod 2^d, and it is why the
         // output can never escape [0, 2^d).
         assert_eq!(compress(1, 3328), 0);
         // d=4: threshold for level 1 is q/32 = 104.03.
