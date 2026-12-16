@@ -142,10 +142,12 @@ fn shake(rate: usize, data: &[u8], out: &mut [u8]) {
 }
 
 fn xor_block(state: &mut State, block: &[u8]) {
-    for (i, chunk) in block.chunks_exact(8).enumerate() {
-        let mut lane_bytes = [0u8; 8];
-        lane_bytes.copy_from_slice(chunk);
-        state[i] ^= u64::from_le_bytes(lane_bytes);
+    // `as_chunks` (not `chunks_exact`) so the lane shape is explicit; both
+    // SHAKE rates (168 and 136) are multiples of 8, so there is no tail.
+    let (lanes, rem) = block.as_chunks::<8>();
+    debug_assert!(rem.is_empty(), "SHAKE rate must be a multiple of 8");
+    for (i, lane_bytes) in lanes.iter().enumerate() {
+        state[i] ^= u64::from_le_bytes(*lane_bytes);
     }
 }
 

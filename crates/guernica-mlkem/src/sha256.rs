@@ -65,11 +65,13 @@ pub fn sha256(data: &[u8]) -> [u8; 32] {
 }
 
 fn compress(h: &mut [u32; 8], block: &[u8], w: &mut [u32; 64]) {
-    // First 16 words: big-endian message words.
-    for (i, chunk) in block.chunks_exact(4).enumerate() {
-        let mut bytes = [0u8; 4];
-        bytes.copy_from_slice(chunk);
-        w[i] = u32::from_be_bytes(bytes);
+    // Every caller passes a full 64-byte block, so `as_chunks::<4>()`
+    // yields exactly the 16 big-endian message words with no tail.
+    debug_assert_eq!(block.len(), 64, "SHA-256 blocks are always 64 bytes");
+    let (words, rem) = block.as_chunks::<4>();
+    debug_assert!(rem.is_empty(), "64 bytes divides evenly into 4-byte words");
+    for (i, word_bytes) in words.iter().enumerate() {
+        w[i] = u32::from_be_bytes(*word_bytes);
     }
     // Remaining 48 words: the schedule.
     for i in 16..64 {
