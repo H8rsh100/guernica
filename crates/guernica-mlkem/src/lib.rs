@@ -27,5 +27,7 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
 pub mod ct;
+pub mod params;
 
 pub use ct::{ct_eq, ct_select};
+pub use params::KemParams;
