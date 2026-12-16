@@ -21,7 +21,9 @@ pub mod algorithm;
 pub mod cbom;
 pub mod deps;
 pub mod source_scan;
+pub mod tls_config;
 
 pub use algorithm::{Algorithm, QuantumSecurityLevel};
 pub use cbom::{Cbom, CryptoAsset, Evidence};
 pub use deps::scan_cargo_lock;
+pub use tls_config::scan_tls_config;
