@@ -1,0 +1,177 @@
+/* ==========================================================================
+   GUERNICA // section 04: the oracle gate
+   Two gates, all-or-nothing. Every asset enters on the left and leaves on
+   exactly one of three rails. The wires carry current, because a gate that
+   never conducts is not a gate.
+   ========================================================================== */
+
+.gate {
+  border: 1px solid var(--line);
+  background: var(--ink-2);
+  padding: 18px 16px 12px;
+  overflow-x: auto;
+}
+
+.gate svg {
+  display: block;
+  width: 100%;
+  /* Only below this does the panel scroll. It has to sit under the content
+     box of a normal desktop layout, or the report shows a scrollbar nobody
+     asked for on a diagram that already fits. */
+  min-width: 640px;
+  height: auto;
+}
+
+/* --- Wires --------------------------------------------------------------- */
+
+.gate-wire {
+  fill: none;
+  stroke: var(--line-hot);
+  stroke-width: 2;
+  stroke-dasharray: 7 9;
+  animation: gate-current 1.1s linear infinite;
+}
+
+.gate-wire--hot {
+  stroke: var(--alarm);
+}
+
+.gate-wire--cool {
+  stroke: var(--clear);
+}
+
+.gate-wire--dead {
+  stroke: var(--unknown);
+}
+
+.gate-junction {
+  fill: var(--line-hot);
+}
+
+@keyframes gate-current {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+/* --- Gates --------------------------------------------------------------- */
+
+.gate-box {
+  fill: var(--ink-3);
+  stroke: var(--ochre);
+  stroke-width: 2;
+}
+
+.gate-box__title {
+  fill: var(--ochre);
+  font: 700 10px var(--mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.gate-box__test {
+  fill: var(--paper);
+  font: 700 15px var(--sans);
+  letter-spacing: 0.02em;
+}
+
+.gate-box__rule {
+  fill: var(--paper-faint);
+  font: 10px var(--mono);
+}
+
+/* --- Source and terminals ------------------------------------------------ */
+
+.gate-node {
+  fill: var(--ink-3);
+  stroke: var(--line-hot);
+  stroke-width: 1;
+}
+
+.gate-node--alarm {
+  stroke: var(--alarm);
+  stroke-width: 2;
+}
+
+.gate-node--clear {
+  stroke: var(--clear);
+  stroke-width: 2;
+}
+
+.gate-node--dead {
+  stroke: var(--unknown);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.gate-node__label {
+  fill: var(--paper-dim);
+  font: 10px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.gate-node__count {
+  font: 700 30px var(--sans);
+  fill: var(--paper);
+}
+
+.gate-node--alarm .gate-node__count {
+  fill: var(--alarm);
+}
+
+.gate-node--clear .gate-node__count {
+  fill: var(--clear);
+}
+
+.gate-node--dead .gate-node__count {
+  fill: var(--unknown);
+}
+
+/* --- Wire labels --------------------------------------------------------- */
+
+.gate-branch {
+  fill: var(--paper-dim);
+  font: 11px var(--mono);
+}
+
+.gate-branch--hot {
+  fill: var(--alarm);
+}
+
+.gate-branch--cool {
+  fill: var(--clear);
+}
+
+.gate-branch--dead {
+  fill: var(--unknown);
+}
+
+.gate-caption {
+  fill: var(--paper-faint);
+  font: 10px var(--mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.gate-note {
+  margin: 14px 0 0;
+  max-width: 82ch;
+  font-size: 12px;
+  color: var(--paper-faint);
+}
+
+.gate-note b {
+  color: var(--paper-dim);
+  font-weight: 700;
+}
+
+.gate-empty {
+  padding: 34px 12px;
+  text-align: center;
+  color: var(--paper-faint);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1px dashed var(--line-hot);
+}

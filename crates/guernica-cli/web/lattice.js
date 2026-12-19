@@ -105,7 +105,11 @@
       " " +
       String(inference.subject || "") +
       " " +
-      String(inference.evidence || "")
+      String(inference.evidence || "") +
+      // Status is searchable too, so the palette's "show only exposed"
+      // command is just this filter with the word "exposed" in it.
+      " " +
+      STATE_LABEL[statusOf(d)]
     ).toLowerCase();
   }
 
@@ -372,6 +376,10 @@
         target.isContentEditable);
 
     if (e.key === "Escape" && typing) {
+      // Only our own filter box owns this key. The command palette is also
+      // an input, and clearing the lattice because someone dismissed the
+      // palette would be a surprising side effect.
+      if (target !== filterInput) return;
       filterInput.value = "";
       applyFilter();
       filterInput.blur();

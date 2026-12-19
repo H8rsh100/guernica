@@ -33,9 +33,15 @@ const BASE_CSS: &str = include_str!("../web/base.css");
 /// Styles and behaviour for the Mosca horizon race (section 02).
 const HORIZON_CSS: &str = include_str!("../web/horizon.css");
 const HORIZON_JS: &str = include_str!("../web/horizon.js");
-/// Styles and behaviour for the cipher lattice and its inspector (section 03).
+/// Styles and behaviour for the cipher lattice and its inspector (section 04).
 const LATTICE_CSS: &str = include_str!("../web/lattice.css");
 const LATTICE_JS: &str = include_str!("../web/lattice.js");
+/// The oracle gate circuit (section 02).
+const GATE_CSS: &str = include_str!("../web/gate.css");
+const GATE_JS: &str = include_str!("../web/gate.js");
+/// The command palette overlay (Cmd+K / Ctrl+K).
+const PALETTE_CSS: &str = include_str!("../web/palette.css");
+const PALETTE_JS: &str = include_str!("../web/palette.js");
 
 /// Render the whole report as one HTML document.
 pub fn render(report: &DebtReport, path: &str) -> String {
@@ -52,6 +58,10 @@ pub fn render(report: &DebtReport, path: &str) -> String {
     out.push_str(HORIZON_CSS);
     out.push('\n');
     out.push_str(LATTICE_CSS);
+    out.push('\n');
+    out.push_str(GATE_CSS);
+    out.push('\n');
+    out.push_str(PALETTE_CSS);
     out.push_str("\n</style>\n</head>\n<body>\n");
 
     out.push_str("<div class=\"scanlines\" aria-hidden=\"true\"></div>\n");
@@ -65,6 +75,7 @@ pub fn render(report: &DebtReport, path: &str) -> String {
 
     push_masthead(&mut out, report, path);
     push_readout(&mut out, report);
+    push_gate(&mut out, report);
     push_horizon(&mut out, report);
     push_lattice(&mut out, report);
     push_ledger(&mut out, report);
@@ -80,7 +91,11 @@ pub fn render(report: &DebtReport, path: &str) -> String {
     out.push_str("<script>\n");
     out.push_str(HORIZON_JS);
     out.push_str("\n</script>\n<script>\n");
+    out.push_str(GATE_JS);
+    out.push_str("\n</script>\n<script>\n");
     out.push_str(LATTICE_JS);
+    out.push_str("\n</script>\n<script>\n");
+    out.push_str(PALETTE_JS);
     out.push_str("\n</script>\n</body>\n</html>\n");
     out
 }
@@ -114,7 +129,7 @@ fn push_readout(out: &mut String, report: &DebtReport) {
     let unscored = report.unscored().count();
     let exposure = report.total_exposure_asset_years();
 
-    out.push_str("<section class=\"section\">\n");
+    out.push_str("<section class=\"section\" id=\"sec-exposure\">\n");
     out.push_str("  <div class=\"section__head\">\n");
     out.push_str("    <span class=\"section__no\">01</span>\n");
     out.push_str("    <h2 class=\"section__title\">Exposure</h2>\n");
@@ -176,15 +191,57 @@ fn stat(out: &mut String, class: &str, label: &str, value: &str, unit: &str) {
     out.push_str("    </div>\n");
 }
 
-/// Section 02: the Mosca horizon race.
+/// Section 02: the oracle gate.
+///
+/// Agents propose, oracles judge, all or nothing. The circuit is drawn from
+/// the report's own counts, and the renderer refuses to draw it if the three
+/// exit rails do not add up to the source, because a diagram that does not
+/// reconcile is worse than no diagram.
+fn push_gate(out: &mut String, report: &DebtReport) {
+    let total = report.assets.len();
+    let exposed = report.exposed().count();
+    let blocked = report.unscored().count();
+    let within = total - exposed - blocked;
+
+    out.push_str("<section class=\"section\" id=\"sec-gate\">\n");
+    out.push_str("  <div class=\"section__head\">\n");
+    out.push_str("    <span class=\"section__no\">02</span>\n");
+    out.push_str("    <h2 class=\"section__title\">Oracle Gate</h2>\n");
+    out.push_str("    <span class=\"section__rule\"></span>\n");
+    out.push_str("    <span class=\"section__note\">all or nothing</span>\n");
+    out.push_str("  </div>\n");
+    out.push_str("  <div class=\"gate\" id=\"gate\">\n");
+    out.push_str(
+        "    <noscript><div class=\"gate-empty\">the circuit needs JavaScript; \
+         the counts below are the same numbers as text</div></noscript>\n",
+    );
+    out.push_str("  </div>\n");
+
+    // The counts are rendered here, not only drawn by gate.js, so the
+    // summary survives with scripting off and cannot disagree with it.
+    out.push_str("  <p class=\"gate-note\">Gate 1 stops <b>");
+    out.push_str(&format!(
+        "{} asset{}</b> that never produced a data lifetime, so they are \
+         recorded as unknown rather than scored as safe. Gate 2 applies \
+         Mosca's inequality to the rest: <b>{} exposed</b>, <b>{} within \
+         window</b>.</p>\n",
+        blocked,
+        if blocked == 1 { "" } else { "s" },
+        exposed,
+        within
+    ));
+    out.push_str("</section>\n");
+}
+
+/// Section 03: the Mosca horizon race.
 ///
 /// The geometry is drawn in `web/horizon.js` from the same JSON payload the
 /// rest of the page reads, so the chart cannot drift from the table. This
 /// function only lays out the frame and states the rule being drawn.
 fn push_horizon(out: &mut String, report: &DebtReport) {
-    out.push_str("<section class=\"section\">\n");
+    out.push_str("<section class=\"section\" id=\"sec-horizon\">\n");
     out.push_str("  <div class=\"section__head\">\n");
-    out.push_str("    <span class=\"section__no\">02</span>\n");
+    out.push_str("    <span class=\"section__no\">03</span>\n");
     out.push_str("    <h2 class=\"section__title\">Horizon Race</h2>\n");
     out.push_str("    <span class=\"section__rule\"></span>\n");
     out.push_str("    <span class=\"section__note\">X + Y vs Z</span>\n");
@@ -227,9 +284,9 @@ fn push_horizon(out: &mut String, report: &DebtReport) {
 /// disagree about an asset. This function supplies the frame and the
 /// keyboard legend, which stay readable without JavaScript.
 fn push_lattice(out: &mut String, report: &DebtReport) {
-    out.push_str("<section class=\"section\">\n");
+    out.push_str("<section class=\"section\" id=\"sec-lattice\">\n");
     out.push_str("  <div class=\"section__head\">\n");
-    out.push_str("    <span class=\"section__no\">03</span>\n");
+    out.push_str("    <span class=\"section__no\">04</span>\n");
     out.push_str("    <h2 class=\"section__title\">Cipher Lattice</h2>\n");
     out.push_str("    <span class=\"section__rule\"></span>\n");
     out.push_str(&format!(
@@ -252,9 +309,9 @@ fn push_lattice(out: &mut String, report: &DebtReport) {
 
 /// The ledger: one row per asset, worst exposure first, gaps last.
 fn push_ledger(out: &mut String, report: &DebtReport) {
-    out.push_str("<section class=\"section\">\n");
+    out.push_str("<section class=\"section\" id=\"sec-ledger\">\n");
     out.push_str("  <div class=\"section__head\">\n");
-    out.push_str("    <span class=\"section__no\">04</span>\n");
+    out.push_str("    <span class=\"section__no\">05</span>\n");
     out.push_str("    <h2 class=\"section__title\">Asset Ledger</h2>\n");
     out.push_str("    <span class=\"section__rule\"></span>\n");
     out.push_str("    <span class=\"section__note\">worst first</span>\n");
@@ -355,9 +412,9 @@ fn push_ledger(out: &mut String, report: &DebtReport) {
 fn push_gaps(out: &mut String, report: &DebtReport) {
     let gaps: Vec<&QuantumDebt> = report.unscored().collect();
 
-    out.push_str("<section class=\"section\">\n");
+    out.push_str("<section class=\"section\" id=\"sec-unscored\">\n");
     out.push_str("  <div class=\"section__head\">\n");
-    out.push_str("    <span class=\"section__no\">05</span>\n");
+    out.push_str("    <span class=\"section__no\">06</span>\n");
     out.push_str("    <h2 class=\"section__title\">Unscored</h2>\n");
     out.push_str("    <span class=\"section__rule\"></span>\n");
     out.push_str(&format!(
@@ -395,7 +452,7 @@ fn push_gaps(out: &mut String, report: &DebtReport) {
 }
 
 fn push_foot(out: &mut String, report: &DebtReport) {
-    out.push_str("<footer class=\"foot\">\n");
+    out.push_str("<footer class=\"foot\" id=\"sec-foot\">\n");
     out.push_str(
         "  <span>rendered by <b>guernica debt --html</b> from a scan, never asserted</span>\n",
     );
@@ -590,10 +647,53 @@ mod tests {
         // Keyboard control is documented on the page, not only in the code.
         assert!(html.contains("focus the filter"));
         // Sections are numbered in order and nothing is skipped.
-        for n in ["01", "02", "03", "04", "05"] {
+        for n in ["01", "02", "03", "04", "05", "06"] {
             assert!(html.contains(&format!("section__no\">{n}")), "missing {n}");
         }
-        assert!(!html.contains("section__no\">06"), "no phantom section");
+        assert!(!html.contains("section__no\">07"), "no phantom section");
+        // Every section the palette can jump to must actually exist.
+        for id in [
+            "sec-exposure",
+            "sec-gate",
+            "sec-horizon",
+            "sec-lattice",
+            "sec-ledger",
+            "sec-unscored",
+            "sec-foot",
+        ] {
+            assert!(html.contains(&format!("id=\"{id}\"")), "missing {id}");
+        }
+    }
+
+    #[test]
+    fn oracle_gate_section_ships_a_reconciling_circuit() {
+        let html = render(&sample(), "fixtures/demo-app");
+        assert!(html.contains("Oracle Gate"));
+        assert!(html.contains("id=\"gate\""));
+        assert!(html.contains("all or nothing"));
+        // Both gates are named on the page, not just drawn.
+        assert!(html.contains("gate 1"));
+        assert!(html.contains("gate 2"));
+        assert!(html.contains("mosca inequality"));
+        assert!(html.contains("createElementNS"));
+    }
+
+    #[test]
+    fn command_palette_is_wired_and_scoped_to_this_document() {
+        let html = render(&sample(), "fixtures/demo-app");
+        assert!(html.contains("pal-trigger"));
+        assert!(html.contains("Command palette"));
+        assert!(html.contains("Copy report JSON"));
+        assert!(html.contains("Show only exposed assets"));
+        // It declares itself as a modal dialog rather than a floating div,
+        // and it traps focus while open.
+        assert!(html.contains("aria-modal"));
+        assert!(html.contains("pal-overlay"));
+        assert!(html.contains("focus trap") || html.contains("Tab"));
+        // Cmd+K and Ctrl+K are both bound, since the report is read on
+        // machines we will never see.
+        assert!(html.contains("metaKey"));
+        assert!(html.contains("ctrlKey"));
     }
 
     #[test]
