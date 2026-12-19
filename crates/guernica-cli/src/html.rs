@@ -33,6 +33,9 @@ const BASE_CSS: &str = include_str!("../web/base.css");
 /// Styles and behaviour for the Mosca horizon race (section 02).
 const HORIZON_CSS: &str = include_str!("../web/horizon.css");
 const HORIZON_JS: &str = include_str!("../web/horizon.js");
+/// Styles and behaviour for the cipher lattice and its inspector (section 03).
+const LATTICE_CSS: &str = include_str!("../web/lattice.css");
+const LATTICE_JS: &str = include_str!("../web/lattice.js");
 
 /// Render the whole report as one HTML document.
 pub fn render(report: &DebtReport, path: &str) -> String {
@@ -47,6 +50,8 @@ pub fn render(report: &DebtReport, path: &str) -> String {
     out.push_str(BASE_CSS);
     out.push('\n');
     out.push_str(HORIZON_CSS);
+    out.push('\n');
+    out.push_str(LATTICE_CSS);
     out.push_str("\n</style>\n</head>\n<body>\n");
 
     out.push_str("<div class=\"scanlines\" aria-hidden=\"true\"></div>\n");
@@ -61,6 +66,7 @@ pub fn render(report: &DebtReport, path: &str) -> String {
     push_masthead(&mut out, report, path);
     push_readout(&mut out, report);
     push_horizon(&mut out, report);
+    push_lattice(&mut out, report);
     push_ledger(&mut out, report);
     push_gaps(&mut out, report);
     push_foot(&mut out, report);
@@ -73,6 +79,8 @@ pub fn render(report: &DebtReport, path: &str) -> String {
     out.push_str("</script>\n");
     out.push_str("<script>\n");
     out.push_str(HORIZON_JS);
+    out.push_str("\n</script>\n<script>\n");
+    out.push_str(LATTICE_JS);
     out.push_str("\n</script>\n</body>\n</html>\n");
     out
 }
@@ -212,11 +220,41 @@ fn push_horizon(out: &mut String, report: &DebtReport) {
     out.push_str("</section>\n");
 }
 
+/// Section 03: the cipher lattice and its keyboard inspector.
+///
+/// Tiles and inspector are built by `web/lattice.js` from the same payload
+/// the horizon reads, so the tile, the chart and the table can never
+/// disagree about an asset. This function supplies the frame and the
+/// keyboard legend, which stay readable without JavaScript.
+fn push_lattice(out: &mut String, report: &DebtReport) {
+    out.push_str("<section class=\"section\">\n");
+    out.push_str("  <div class=\"section__head\">\n");
+    out.push_str("    <span class=\"section__no\">03</span>\n");
+    out.push_str("    <h2 class=\"section__title\">Cipher Lattice</h2>\n");
+    out.push_str("    <span class=\"section__rule\"></span>\n");
+    out.push_str(&format!(
+        "    <span class=\"section__note\">{} cell{}</span>\n",
+        report.assets.len(),
+        if report.assets.len() == 1 { "" } else { "s" }
+    ));
+    out.push_str("  </div>\n");
+    out.push_str("  <div class=\"lattice\" id=\"lattice\">\n");
+    out.push_str(
+        "    <noscript><div class=\"lat-empty\">the lattice needs JavaScript; \
+         the ledger below carries the same numbers as text</div></noscript>\n",
+    );
+    out.push_str("  </div>\n");
+    out.push_str(
+        "  <div class=\"lat-inspector\" id=\"lattice-inspector\" aria-live=\"polite\"></div>\n",
+    );
+    out.push_str("</section>\n");
+}
+
 /// The ledger: one row per asset, worst exposure first, gaps last.
 fn push_ledger(out: &mut String, report: &DebtReport) {
     out.push_str("<section class=\"section\">\n");
     out.push_str("  <div class=\"section__head\">\n");
-    out.push_str("    <span class=\"section__no\">03</span>\n");
+    out.push_str("    <span class=\"section__no\">04</span>\n");
     out.push_str("    <h2 class=\"section__title\">Asset Ledger</h2>\n");
     out.push_str("    <span class=\"section__rule\"></span>\n");
     out.push_str("    <span class=\"section__note\">worst first</span>\n");
@@ -319,7 +357,7 @@ fn push_gaps(out: &mut String, report: &DebtReport) {
 
     out.push_str("<section class=\"section\">\n");
     out.push_str("  <div class=\"section__head\">\n");
-    out.push_str("    <span class=\"section__no\">04</span>\n");
+    out.push_str("    <span class=\"section__no\">05</span>\n");
     out.push_str("    <h2 class=\"section__title\">Unscored</h2>\n");
     out.push_str("    <span class=\"section__rule\"></span>\n");
     out.push_str(&format!(
@@ -539,6 +577,23 @@ mod tests {
         assert!(html.contains("createElementNS"));
         // Never a blank box when scripting is off.
         assert!(html.contains("<noscript>"));
+    }
+
+    #[test]
+    fn lattice_section_ships_tiles_inspector_and_keys() {
+        let html = render(&sample(), "fixtures/demo-app");
+        assert!(html.contains("Cipher Lattice"));
+        assert!(html.contains("id=\"lattice\""));
+        assert!(html.contains("id=\"lattice-inspector\""));
+        // The inspector prints the arithmetic, not just a coloured verdict.
+        assert!(html.contains("X + Y = "));
+        // Keyboard control is documented on the page, not only in the code.
+        assert!(html.contains("focus the filter"));
+        // Sections are numbered in order and nothing is skipped.
+        for n in ["01", "02", "03", "04", "05"] {
+            assert!(html.contains(&format!("section__no\">{n}")), "missing {n}");
+        }
+        assert!(!html.contains("section__no\">06"), "no phantom section");
     }
 
     #[test]

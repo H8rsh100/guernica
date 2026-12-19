@@ -1,0 +1,357 @@
+/* ==========================================================================
+   GUERNICA // section 03: the cipher lattice
+   One tile per crypto asset, laid out like a key matrix. Selecting a tile
+   opens the inspector, which shows the arithmetic rather than a verdict you
+   are asked to take on faith.
+   ========================================================================== */
+
+.lattice {
+  border: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(236, 231, 221, 0.02) 0 6px,
+      transparent 6px 12px
+    ),
+    var(--ink-2);
+  padding: 16px;
+}
+
+/* --- Filter bar ---------------------------------------------------------- */
+
+.lat-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lat-filter__prompt {
+  color: var(--ochre);
+  font-size: 12px;
+  flex: none;
+}
+
+.lat-filter__input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 4px 0;
+  caret-color: var(--ochre);
+}
+
+.lat-filter__input::placeholder {
+  color: var(--paper-faint);
+}
+
+.lat-filter__input:focus {
+  outline: none;
+}
+
+.lat-filter__count {
+  flex: none;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+}
+
+/* --- The tiles ----------------------------------------------------------- */
+
+.lattice-grid {
+  display: grid;
+  /* auto-fit collapses unused tracks, so a short report never leaves
+     phantom empty cells that could read as assets we failed to find. */
+  grid-template-columns: repeat(auto-fit, minmax(132px, 220px));
+  gap: 9px;
+  justify-content: start;
+}
+
+.lat-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 116px;
+  padding: 10px 11px 9px;
+  background: var(--ink-3);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--unknown);
+  color: inherit;
+  font-family: var(--mono);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 110ms ease,
+    box-shadow 110ms ease,
+    opacity 140ms linear;
+}
+
+.lat-cell--exposed {
+  border-top-color: var(--alarm);
+}
+
+.lat-cell--safe {
+  border-top-color: var(--clear);
+}
+
+.lat-cell--unknown {
+  border-top-color: var(--unknown);
+}
+
+.lat-cell:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--line-hot);
+}
+
+.lat-cell--on {
+  border-color: var(--ochre);
+  border-top-color: var(--ochre);
+  transform: translate(-3px, -3px);
+  box-shadow: 6px 6px 0 var(--ochre);
+}
+
+.lat-cell--on .lat-cell__glyph {
+  color: var(--ochre);
+}
+
+/* Filtered out, not removed: the lattice keeps its shape so the reader can
+   see how much of the matrix the filter actually hid. */
+.lat-cell--dim {
+  opacity: 0.16;
+}
+
+.lat-cell__ix {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--paper-faint);
+}
+
+.lat-cell__glyph {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+}
+
+.lat-cell--exposed .lat-cell__glyph {
+  color: var(--alarm);
+}
+
+.lat-cell--safe .lat-cell__glyph {
+  color: var(--clear);
+}
+
+.lat-cell__name {
+  font-size: 11px;
+  color: var(--paper-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lat-cell__state {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+}
+
+.lat-cell--exposed .lat-cell__state {
+  color: var(--alarm);
+}
+
+.lat-cell--safe .lat-cell__state {
+  color: var(--clear);
+}
+
+.lat-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 14px;
+  font-size: 11px;
+  color: var(--paper-faint);
+}
+
+.lat-keys kbd {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ochre);
+  border: 1px solid var(--line-hot);
+  padding: 1px 5px;
+  margin-right: 5px;
+  background: var(--ink-3);
+}
+
+/* --- Inspector ----------------------------------------------------------- */
+
+.lat-inspector {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ochre);
+  background: var(--ink-2);
+  padding: 16px 18px;
+  min-height: 168px;
+}
+
+.lat-insp__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lat-insp__ix {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--ochre);
+}
+
+.lat-insp__asset {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(17px, 2.4vw, 25px);
+  letter-spacing: 0.01em;
+  color: var(--paper);
+  margin: 0;
+  word-break: break-word;
+}
+
+.lat-insp__algo {
+  color: var(--ochre);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.lat-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  margin-top: 14px;
+}
+
+.lat-fact {
+  background: var(--ink-3);
+  padding: 10px 12px;
+}
+
+.lat-fact__k {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+}
+
+.lat-fact__v {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--paper);
+}
+
+.lat-fact--alarm .lat-fact__v {
+  color: var(--alarm);
+}
+
+.lat-fact--clear .lat-fact__v {
+  color: var(--clear);
+}
+
+.lat-fact--unknown .lat-fact__v {
+  color: var(--unknown);
+  font-size: 15px;
+  padding-top: 5px;
+}
+
+/* The arithmetic, spelled out: this is the line the whole report rests on. */
+.lat-calc {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--ink);
+  border: 1px dashed var(--line-hot);
+  font-size: 13px;
+  color: var(--paper);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.lat-calc b {
+  color: var(--ochre);
+  font-weight: 700;
+}
+
+.lat-calc .is-alarm {
+  color: var(--alarm);
+  font-weight: 700;
+}
+
+.lat-calc .is-clear {
+  color: var(--clear);
+  font-weight: 700;
+}
+
+.lat-calc .is-unknown {
+  color: var(--unknown);
+}
+
+.lat-evidence {
+  margin-top: 14px;
+}
+
+.lat-evidence__k {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+  margin-bottom: 6px;
+}
+
+.lat-evidence__v {
+  display: block;
+  padding: 10px 12px;
+  background: var(--ink);
+  border-left: 2px solid var(--line-hot);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--paper-dim);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.lat-empty {
+  padding: 34px 12px;
+  text-align: center;
+  color: var(--paper-faint);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1px dashed var(--line-hot);
+}
+
+@media (max-width: 560px) {
+  .lat-cell {
+    min-height: 96px;
+  }
+  .lat-cell__glyph {
+    font-size: 30px;
+  }
+}
