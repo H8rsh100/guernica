@@ -30,6 +30,9 @@ use guernica_debt::{DebtReport, QuantumDebt};
 
 /// The design system, compiled into the binary so the report is self-contained.
 const BASE_CSS: &str = include_str!("../web/base.css");
+/// Styles and behaviour for the Mosca horizon race (section 02).
+const HORIZON_CSS: &str = include_str!("../web/horizon.css");
+const HORIZON_JS: &str = include_str!("../web/horizon.js");
 
 /// Render the whole report as one HTML document.
 pub fn render(report: &DebtReport, path: &str) -> String {
@@ -42,6 +45,8 @@ pub fn render(report: &DebtReport, path: &str) -> String {
     out.push_str("<title>GUERNICA // quantum debt balance sheet</title>\n");
     out.push_str("<style>\n");
     out.push_str(BASE_CSS);
+    out.push('\n');
+    out.push_str(HORIZON_CSS);
     out.push_str("\n</style>\n</head>\n<body>\n");
 
     out.push_str("<div class=\"scanlines\" aria-hidden=\"true\"></div>\n");
@@ -55,6 +60,7 @@ pub fn render(report: &DebtReport, path: &str) -> String {
 
     push_masthead(&mut out, report, path);
     push_readout(&mut out, report);
+    push_horizon(&mut out, report);
     push_ledger(&mut out, report);
     push_gaps(&mut out, report);
     push_foot(&mut out, report);
@@ -65,10 +71,11 @@ pub fn render(report: &DebtReport, path: &str) -> String {
     out.push_str("<script type=\"application/json\" id=\"debt-report\">");
     out.push_str(&payload.replace('<', "\\u003c"));
     out.push_str("</script>\n");
-    out.push_str("</body>\n</html>\n");
+    out.push_str("<script>\n");
+    out.push_str(HORIZON_JS);
+    out.push_str("\n</script>\n</body>\n</html>\n");
     out
 }
-
 /// Masthead: what this document is, where it came from, and when.
 fn push_masthead(out: &mut String, report: &DebtReport, path: &str) {
     out.push_str("<header class=\"masthead\">\n");
@@ -161,11 +168,55 @@ fn stat(out: &mut String, class: &str, label: &str, value: &str, unit: &str) {
     out.push_str("    </div>\n");
 }
 
+/// Section 02: the Mosca horizon race.
+///
+/// The geometry is drawn in `web/horizon.js` from the same JSON payload the
+/// rest of the page reads, so the chart cannot drift from the table. This
+/// function only lays out the frame and states the rule being drawn.
+fn push_horizon(out: &mut String, report: &DebtReport) {
+    out.push_str("<section class=\"section\">\n");
+    out.push_str("  <div class=\"section__head\">\n");
+    out.push_str("    <span class=\"section__no\">02</span>\n");
+    out.push_str("    <h2 class=\"section__title\">Horizon Race</h2>\n");
+    out.push_str("    <span class=\"section__rule\"></span>\n");
+    out.push_str("    <span class=\"section__note\">X + Y vs Z</span>\n");
+    out.push_str("  </div>\n");
+    out.push_str("  <div class=\"horizon\" id=\"horizon\">\n");
+    out.push_str(
+        "    <noscript><div class=\"horizon__empty\">the race needs JavaScript; \
+         the ledger below carries the same numbers as text</div></noscript>\n",
+    );
+    out.push_str("  </div>\n");
+    out.push_str("  <div class=\"hz-legend\">\n");
+    out.push_str(
+        "    <span><i class=\"hz-key hz-key--exposed\"></i>X + Y crosses Z: exposed</span>\n",
+    );
+    out.push_str(
+        "    <span><i class=\"hz-key hz-key--safe\"></i>stops short of Z: within window</span>\n",
+    );
+    out.push_str("    <span><i class=\"hz-key hz-key--wall\"></i>CRQC arrival, Z</span>\n");
+    out.push_str(
+        "    <span><i class=\"hz-key hz-key--unknown\"></i>no X inferred: not run</span>\n",
+    );
+    out.push_str("  </div>\n");
+    out.push_str(&format!(
+        "  <p class=\"horizon__note\">Ran {} of {} assets against a CRQC at year {} \
+         with a {} year migration window; {} held back for lack of an inferred data \
+         lifetime.</p>\n",
+        report.assets.len() - report.unscored().count(),
+        report.assets.len(),
+        fmt(report.crqc_years),
+        fmt(report.migration_years),
+        report.unscored().count()
+    ));
+    out.push_str("</section>\n");
+}
+
 /// The ledger: one row per asset, worst exposure first, gaps last.
 fn push_ledger(out: &mut String, report: &DebtReport) {
     out.push_str("<section class=\"section\">\n");
     out.push_str("  <div class=\"section__head\">\n");
-    out.push_str("    <span class=\"section__no\">02</span>\n");
+    out.push_str("    <span class=\"section__no\">03</span>\n");
     out.push_str("    <h2 class=\"section__title\">Asset Ledger</h2>\n");
     out.push_str("    <span class=\"section__rule\"></span>\n");
     out.push_str("    <span class=\"section__note\">worst first</span>\n");
@@ -268,7 +319,7 @@ fn push_gaps(out: &mut String, report: &DebtReport) {
 
     out.push_str("<section class=\"section\">\n");
     out.push_str("  <div class=\"section__head\">\n");
-    out.push_str("    <span class=\"section__no\">03</span>\n");
+    out.push_str("    <span class=\"section__no\">04</span>\n");
     out.push_str("    <h2 class=\"section__title\">Unscored</h2>\n");
     out.push_str("    <span class=\"section__rule\"></span>\n");
     out.push_str(&format!(
@@ -462,10 +513,32 @@ mod tests {
     #[test]
     fn no_external_resources_are_referenced() {
         let html = render(&sample(), "fixtures/demo-app");
-        assert!(!html.contains("http://"));
+        assert!(!html.contains("<link"), "no linked stylesheet");
+        assert!(!html.contains("src="), "no script or image source");
+        assert!(!html.contains("@import"), "no CSS import");
+        assert!(!html.contains("fetch("), "no runtime fetch");
+        assert!(!html.contains("url(http"), "no remote CSS url()");
         assert!(!html.contains("https://"));
-        assert!(!html.contains("src="));
-        assert!(!html.contains("@import"));
+        // The single absolute URI allowed is the SVG namespace identifier,
+        // which the browser resolves locally and never requests.
+        let without_ns = html.replace("http://www.w3.org/2000/svg", "");
+        assert!(
+            !without_ns.contains("http"),
+            "only the SVG namespace remains"
+        );
+    }
+
+    #[test]
+    fn horizon_section_is_frame_and_script_not_a_claim() {
+        let html = render(&sample(), "fixtures/demo-app");
+        assert!(html.contains("Horizon Race"));
+        assert!(html.contains("X + Y vs Z"));
+        assert!(html.contains("id=\"horizon\""));
+        // The chart script and its hazard pattern are compiled in.
+        assert!(html.contains("hz-hazard"));
+        assert!(html.contains("createElementNS"));
+        // Never a blank box when scripting is off.
+        assert!(html.contains("<noscript>"));
     }
 
     #[test]

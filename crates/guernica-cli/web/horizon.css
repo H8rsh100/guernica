@@ -1,0 +1,247 @@
+/* ==========================================================================
+   GUERNICA // section 02: the Mosca horizon race
+   X + Y is a runner. Z is a wall. Whose side of the wall the runner stops
+   on is the entire verdict, drawn once so it can be argued with.
+   ========================================================================== */
+
+.horizon {
+  border: 1px solid var(--line);
+  background: var(--ink-2);
+  padding: 18px 16px 12px;
+  overflow-x: auto;
+}
+
+.horizon svg {
+  display: block;
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+}
+
+/* --- The wall ----------------------------------------------------------- */
+
+.hz-wall {
+  stroke: var(--alarm);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: hz-slam 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.hz-wall-band {
+  fill: url(#hz-hazard);
+  opacity: 0.5;
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: hz-slam 420ms 60ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.hz-wall-label {
+  fill: var(--alarm);
+  font: 700 11px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* --- The runners -------------------------------------------------------- */
+
+.hz-track {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.hz-bar {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: hz-run 900ms cubic-bezier(0.16, 0.84, 0.3, 1) both;
+  animation-delay: calc(var(--i) * 90ms + 260ms);
+}
+
+.hz-bar--exposed {
+  fill: var(--alarm);
+}
+
+.hz-bar--safe {
+  fill: var(--clear);
+}
+
+/* The stretch that gets past the wall: hazard-striped, because that portion
+   of the timeline is already readable by whoever builds the CRQC. */
+.hz-breach {
+  fill: url(#hz-hazard);
+  animation: hz-blink 1.6s 1.3s ease-in-out infinite;
+}
+
+.hz-unknown {
+  stroke: var(--unknown);
+  stroke-width: 2;
+  stroke-dasharray: 3 7;
+  fill: none;
+}
+
+.hz-label {
+  fill: var(--paper-dim);
+  font: 12px var(--mono);
+}
+
+.hz-label--asset {
+  fill: var(--paper);
+}
+
+.hz-value {
+  font: 700 12px var(--mono);
+}
+
+.hz-value--exposed {
+  fill: var(--alarm);
+}
+
+.hz-value--safe {
+  fill: var(--clear);
+}
+
+.hz-value--unknown {
+  fill: var(--unknown);
+  font-weight: 400;
+}
+
+.hz-row:hover .hz-track {
+  stroke: var(--line-hot);
+}
+
+.hz-row:hover .hz-label--asset {
+  fill: var(--ochre);
+}
+
+/* --- Axis --------------------------------------------------------------- */
+
+.hz-axis {
+  stroke: var(--line-hot);
+  stroke-width: 1;
+}
+
+.hz-tick {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.hz-tick-label {
+  fill: var(--paper-faint);
+  font: 10px var(--mono);
+  letter-spacing: 0.1em;
+}
+
+.hz-caption {
+  fill: var(--paper-faint);
+  font: 10px var(--mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* --- Legend ------------------------------------------------------------- */
+
+.hz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--paper-dim);
+}
+
+.hz-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hz-key {
+  width: 22px;
+  height: 10px;
+  display: inline-block;
+  border: 1px solid var(--line-hot);
+}
+
+.hz-key--exposed {
+  background: var(--alarm);
+  border-color: var(--alarm);
+}
+
+.hz-key--safe {
+  background: var(--clear);
+  border-color: var(--clear);
+}
+
+.hz-key--wall {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--alarm) 0 3px,
+    transparent 3px 6px
+  );
+  border-color: var(--alarm);
+}
+
+.hz-key--unknown {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--unknown) 0 2px,
+    transparent 2px 6px
+  );
+  border-color: var(--unknown);
+}
+
+/* --- Frames ------------------------------------------------------------- */
+
+@keyframes hz-run {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hz-slam {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes hz-blink {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+/* Reduced motion is handled globally in base.css: every animation collapses
+   to ~0ms and lands on its final frame, so the wall and the bars are simply
+   present rather than absent. */
+
+.horizon__empty {
+  padding: 34px 12px;
+  text-align: center;
+  color: var(--paper-faint);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1px dashed var(--line-hot);
+}
+
+.horizon__note {
+  margin: 14px 0 0;
+  max-width: 78ch;
+  font-size: 12px;
+  color: var(--paper-faint);
+}
