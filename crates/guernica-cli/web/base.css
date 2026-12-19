@@ -1,0 +1,523 @@
+/* ==========================================================================
+   GUERNICA // quantum debt report
+   A zero-dependency design system for a report that should feel like an
+   instrument, not a dashboard template.
+
+   Rules this stylesheet obeys:
+     - no external fonts, no framework, no network request of any kind
+     - two neutral inks, one alarm, one clear, one "we do not know"
+     - hard shadows only; blur is for things unsure of themselves
+     - every animation yields to prefers-reduced-motion
+   ========================================================================== */
+
+:root {
+  --ink: #0a0a0b;
+  --ink-2: #131315;
+  --ink-3: #1c1c20;
+  --line: #2d2d33;
+  --line-hot: #46464f;
+  --paper: #ece7dd;
+  --paper-dim: #97928a;
+  --paper-faint: #63605b;
+  --ochre: #e3a008;
+  --alarm: #e04a3a;
+  --clear: #4ea87a;
+  --unknown: #6f6f78;
+
+  --sans: "Arial Narrow", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "Cascadia Code", "SF Mono", Menlo,
+    Consolas, monospace;
+
+  --rail: 44px;
+  --gut: clamp(16px, 4vw, 48px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ink);
+}
+
+body {
+  margin: 0;
+  padding-left: var(--rail);
+  background:
+    radial-gradient(circle at 1px 1px, rgba(236, 231, 221, 0.045) 1px, transparent 0)
+      0 0 / 5px 5px,
+    var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  overflow-x: hidden;
+}
+
+/* --- CRT grain, purely decorative --------------------------------------- */
+
+.scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0 2px,
+    rgba(0, 0, 0, 0.16) 2px 4px
+  );
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+
+/* --- Left rail: the spine of the report --------------------------------- */
+
+.rail {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--rail);
+  border-right: 1px solid var(--line);
+  background: var(--ink-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  z-index: 80;
+}
+
+.rail__mark {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}
+
+.rail__mark b {
+  color: var(--ochre);
+  font-weight: 700;
+}
+
+.rail__tick {
+  writing-mode: vertical-rl;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--paper-faint);
+  text-transform: uppercase;
+}
+
+/* --- Masthead ------------------------------------------------------------ */
+
+.masthead {
+  position: relative;
+  border-bottom: 3px solid var(--paper);
+  padding: clamp(24px, 5vw, 56px) var(--gut) clamp(18px, 3vw, 30px);
+  background: linear-gradient(180deg, rgba(227, 160, 8, 0.06), transparent 70%);
+}
+
+.masthead__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+  margin-bottom: 14px;
+}
+
+.masthead__title {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(52px, 13vw, 168px);
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--paper);
+  /* The cut: one word, sliced through by a hard rule. */
+  position: relative;
+  display: inline-block;
+}
+
+.masthead__title::after {
+  content: "";
+  position: absolute;
+  left: -4vw;
+  right: -4vw;
+  top: 54%;
+  height: 4px;
+  background: var(--alarm);
+  transform: rotate(-1.4deg);
+}
+
+.masthead__sub {
+  margin: 20px 0 0;
+  max-width: 62ch;
+  font-size: 13px;
+  color: var(--paper-dim);
+}
+
+.masthead__path {
+  color: var(--ochre);
+  word-break: break-all;
+}
+
+/* --- Chips ---------------------------------------------------------------- */
+
+.chip {
+  display: inline-block;
+  padding: 2px 9px;
+  border: 1px solid currentColor;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  border-radius: 0;
+  /* A verdict that wraps onto two lines reads as two different verdicts. */
+  white-space: nowrap;
+}
+
+.chip--alarm {
+  color: var(--alarm);
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(224, 74, 58, 0.16) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+.chip--clear {
+  color: var(--clear);
+}
+
+.chip--unknown {
+  color: var(--unknown);
+}
+
+.chip--ochre {
+  color: var(--ochre);
+}
+
+/* --- Section headings ---------------------------------------------------- */
+
+.section {
+  padding: clamp(26px, 4vw, 46px) var(--gut);
+  border-bottom: 1px solid var(--line);
+}
+
+.section__head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0 0 22px;
+}
+
+.section__no {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ochre);
+  letter-spacing: 0.1em;
+}
+
+.section__title {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(22px, 3.4vw, 38px);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.section__rule {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.section__note {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+}
+
+/* --- Readout: the four numbers that matter ------------------------------- */
+
+.readout {
+  display: grid;
+  /* Exactly four panels for four numbers: `auto-fit` leaves an orphan cell
+     when the track count and item count disagree, and an empty panel reads
+     as missing data, which is precisely what this report must never imply. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+.stat {
+  background: var(--ink-2);
+  padding: 20px 18px 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--line-hot);
+}
+
+.stat--alarm::before {
+  background: var(--alarm);
+}
+.stat--clear::before {
+  background: var(--clear);
+}
+.stat--ochre::before {
+  background: var(--ochre);
+}
+.stat--unknown::before {
+  background: var(--unknown);
+}
+
+.stat__label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+}
+
+.stat__value {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(38px, 6vw, 68px);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+}
+
+.stat--alarm .stat__value {
+  color: var(--alarm);
+}
+.stat--clear .stat__value {
+  color: var(--clear);
+}
+.stat--ochre .stat__value {
+  color: var(--ochre);
+}
+.stat--unknown .stat__value {
+  color: var(--unknown);
+}
+
+.stat__unit {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--paper-dim);
+}
+
+/* --- Ledger table -------------------------------------------------------- */
+
+.ledger-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+}
+
+.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 640px;
+}
+
+.ledger th {
+  text-align: left;
+  padding: 11px 14px;
+  background: var(--ink-3);
+  border-bottom: 2px solid var(--line-hot);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+  white-space: nowrap;
+}
+
+.ledger td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.ledger tbody tr {
+  background: var(--ink-2);
+  transition: background 90ms linear;
+}
+
+.ledger tbody tr:nth-child(even) {
+  background: #101012;
+}
+
+.ledger tbody tr:hover,
+.ledger tbody tr:focus-visible {
+  background: #1a1a15;
+  outline: none;
+}
+
+.ledger tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--ochre);
+}
+
+.ledger__asset {
+  color: var(--paper);
+  font-weight: 700;
+}
+
+.ledger__algo {
+  color: var(--ochre);
+  white-space: nowrap;
+}
+
+.ledger__num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ledger__margin--exposed {
+  color: var(--alarm);
+  font-weight: 700;
+}
+
+.ledger__margin--safe {
+  color: var(--clear);
+}
+
+.ledger__empty {
+  color: var(--unknown);
+}
+
+/* --- Gaps: what we refuse to score --------------------------------------- */
+
+.gaps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.gap {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--unknown);
+  background: var(--ink-2);
+  padding: 15px 16px;
+}
+
+.gap__name {
+  font-weight: 700;
+  color: var(--paper);
+  margin-bottom: 6px;
+}
+
+.gap__why {
+  font-size: 12px;
+  color: var(--paper-dim);
+}
+
+.gap__evidence {
+  display: block;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 11px;
+  color: var(--paper-faint);
+  word-break: break-word;
+}
+
+.none {
+  border: 1px dashed var(--line-hot);
+  padding: 22px;
+  text-align: center;
+  color: var(--paper-faint);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* --- Footer -------------------------------------------------------------- */
+
+.foot {
+  padding: 22px var(--gut) 40px;
+  font-size: 11px;
+  color: var(--paper-faint);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  justify-content: space-between;
+}
+
+.foot b {
+  color: var(--paper-dim);
+  font-weight: 700;
+}
+
+/* --- Focus ring, visible on anything keyboard-driven ---------------------- */
+
+:focus-visible {
+  outline: 2px solid var(--ochre);
+  outline-offset: 2px;
+}
+
+/* --- Narrow screens ------------------------------------------------------ */
+
+@media (max-width: 900px) {
+  .readout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --rail: 30px;
+  }
+  .rail__mark {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+  }
+  .rail__tick {
+    display: none;
+  }
+}
+
+@media (max-width: 460px) {
+  .readout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Motion is a privilege, not a requirement ---------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

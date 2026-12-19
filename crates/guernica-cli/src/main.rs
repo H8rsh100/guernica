@@ -18,6 +18,9 @@ use std::path::Path;
 use guernica_debt::{report_for_repo, DebtReport, DebtScenario};
 use guernica_scan::Cbom;
 
+/// The single-file HTML report renderer (`web/base.css` is compiled in).
+mod html;
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     std::process::exit(run(&args));
@@ -49,9 +52,10 @@ fn usage() -> String {
     "guernica: quantum debt for any repository\n\n\
      USAGE:\n\
      \x20 guernica scan <path> [--json]\n\
-     \x20 guernica debt <path> --migration-years <Y> --crqc-years <Z> [--json]\n\n\
+     \x20 guernica debt <path> --migration-years <Y> --crqc-years <Z> [--json | --html]\n\n\
      ORACLES:\n\
-     \x20 output is generated from scans, never asserted from memory\n"
+     \x20 output is generated from scans, never asserted from memory\n\
+     \x20 --html writes one self-contained document to stdout, no network needed\n"
         .to_string()
 }
 
@@ -84,10 +88,16 @@ fn cmd_scan(args: &[String]) -> i32 {
 }
 
 fn cmd_debt(args: &[String]) -> i32 {
-    let Some((path, migration_years, crqc_years, json)) = parse_debt_args(args) else {
+    let Some((path, migration_years, crqc_years, json, as_html)) = parse_debt_args(args) else {
         eprintln!("guernica debt: expected <path> --migration-years <Y> --crqc-years <Z>");
         return 1;
     };
+    if json && as_html {
+        // Two serializations of one report: pick one. Guessing would mean
+        // silently ignoring a flag the user actually typed.
+        eprintln!("guernica debt: --json and --html are mutually exclusive");
+        return 1;
+    }
     if !(migration_years.is_finite() && crqc_years.is_finite())
         || migration_years < 0.0
         || crqc_years < 0.0
@@ -109,6 +119,8 @@ fn cmd_debt(args: &[String]) -> i32 {
                         return 1;
                     }
                 }
+            } else if as_html {
+                print!("{}", html::render(&report, &path));
             } else {
                 print!("{}", debt_text(&report, &path, scenario));
             }
@@ -122,18 +134,23 @@ fn cmd_debt(args: &[String]) -> i32 {
 }
 
 /// Parse `debt` arguments: positional path, two required flags, optional
-/// `--json`. Any unknown flag, missing value, or unparseable number is a
-/// hard error (None), never a defaulted guess.
-fn parse_debt_args(args: &[String]) -> Option<(String, f64, f64, bool)> {
+/// `--json` or `--html`. Any unknown flag, missing value, or unparseable
+/// number is a hard error (None), never a defaulted guess.
+fn parse_debt_args(args: &[String]) -> Option<(String, f64, f64, bool, bool)> {
     let mut path: Option<&str> = None;
     let mut migration: Option<f64> = None;
     let mut crqc: Option<f64> = None;
     let mut json = false;
+    let mut html = false;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
             "--json" => {
                 json = true;
+                i += 1;
+            }
+            "--html" => {
+                html = true;
                 i += 1;
             }
             "--migration-years" => {
@@ -151,7 +168,7 @@ fn parse_debt_args(args: &[String]) -> Option<(String, f64, f64, bool)> {
             _ => return None,
         }
     }
-    Some((path?.to_string(), migration?, crqc?, json))
+    Some((path?.to_string(), migration?, crqc?, json, html))
 }
 
 /// The balance sheet, as text.
@@ -291,6 +308,37 @@ mod tests {
             "--json",
         ]));
         assert_eq!(exit, 0);
+    }
+
+    #[test]
+    fn debt_html_flag_renders_and_refuses_to_guess() {
+        assert_eq!(
+            run(&args(&[
+                "debt",
+                &fixtures(),
+                "--migration-years",
+                "7",
+                "--crqc-years",
+                "10",
+                "--html",
+            ])),
+            0,
+            "--html must render"
+        );
+        assert_eq!(
+            run(&args(&[
+                "debt",
+                &fixtures(),
+                "--migration-years",
+                "7",
+                "--crqc-years",
+                "10",
+                "--json",
+                "--html",
+            ])),
+            1,
+            "two serializations of one report: the user picks one"
+        );
     }
 
     #[test]
